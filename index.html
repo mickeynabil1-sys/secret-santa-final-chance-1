@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa 🎅</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pine-dark: #071e15;
+      --card-bg: rgba(13, 44, 31, 0.92);
+      --xmas-red: #d42426;
+      --xmas-red-dark: #9e1618;
+      --xmas-gold: #f8b229;
+      --snow-white: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #154c35 0%, var(--pine-dark) 80%);
+      color: var(--snow-white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem 3rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      margin-top: -4px;
+      animation: twinkle 1.6s infinite alternate;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ff3b3b; box-shadow: 0 4px 16px #ff3b3b; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd700; box-shadow: 0 4px 16px #ffd700; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 4px 16px #2ecc71; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 4px 16px #38bdf8; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 100; }
+
+    .container { width: 100%; max-width: 620px; z-index: 5; }
+
+    header { text-align: center; margin-bottom: 1.75rem; }
+
+    h1 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 3.3rem;
+      color: var(--xmas-gold);
+      text-shadow: 0 4px 15px rgba(248, 178, 41, 0.35), 2px 2px 0 var(--xmas-red-dark);
+      letter-spacing: 1px;
+    }
+
+    .subtitle { color: var(--muted); font-size: 0.98rem; margin-top: 0.3rem; }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid rgba(248, 178, 41, 0.35);
+      border-radius: 22px;
+      padding: 1.85rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.35rem;
+      font-size: 0.9rem;
+      color: var(--xmas-gold);
+      font-weight: 600;
+    }
+
+    .master-badge {
+      background: rgba(248, 178, 41, 0.18);
+      border: 1px solid var(--xmas-gold);
+      color: var(--xmas-gold);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      display: none;
+    }
+
+    .input-group { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    label { font-size: 0.98rem; font-weight: 600; color: #f1f5f9; }
+
+    .input-row { display: flex; gap: 0.75rem; }
+
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      padding: 0.95rem 1.15rem;
+      border-radius: 14px;
+      border: 2px solid rgba(248, 178, 41, 0.45);
+      background: #082217;
+      color: var(--snow-white);
+      font-family: inherit;
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    input:focus {
+      border-color: var(--xmas-gold);
+      box-shadow: 0 0 0 3px rgba(248, 178, 41, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--xmas-red), var(--xmas-red-dark));
+      color: #fff;
+      border: 2px solid var(--xmas-gold);
+      padding: 0.95rem 1.6rem;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(212, 36, 38, 0.45);
+    }
+
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(185, 28, 28, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .loading-area { display: none; margin-top: 1.5rem; text-align: center; }
+
+    .loading-status {
+      font-size: 0.98rem;
+      color: var(--xmas-gold);
+      margin-bottom: 0.65rem;
+      font-weight: 600;
+    }
+
+    .bar-wrapper {
+      width: 100%;
+      height: 26px;
+      background: #061810;
+      border-radius: 999px;
+      border: 2px solid rgba(248, 178, 41, 0.45);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: repeating-linear-gradient(45deg, #d42426, #d42426 12px, #ffffff 12px, #ffffff 24px);
+      background-size: 34px 34px;
+      animation: moveStripes 0.8s linear infinite;
+      transition: width 0.08s linear;
+    }
+
+    @keyframes moveStripes {
+      0% { background-position: 0 0; }
+      100% { background-position: 34px 0; }
+    }
+
+    .percent-text { margin-top: 0.5rem; font-size: 1.25rem; font-weight: 700; color: var(--snow-white); }
+
+    .result-box {
+      display: none;
+      background: linear-gradient(145deg, #9e1618, #6b0f11);
+      border: 2px solid var(--xmas-gold);
+      border-radius: 18px;
+      padding: 2rem 1.25rem;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result-label { font-size: 1rem; color: #fde68a; margin-bottom: 0.5rem; }
+
+    .chosen-name {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      margin: 0.5rem 0 1rem;
+    }
+
+    .locked-note {
+      font-size: 0.86rem;
+      color: #fecaca;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .master-trigger-wrap { display: flex; justify-content: center; margin-top: 0.25rem; }
+
+    .btn-master-trigger {
+      background: transparent;
+      border: 1px solid rgba(248, 178, 41, 0.25);
+      color: rgba(203, 213, 225, 0.7);
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-master-trigger:hover { color: var(--xmas-gold); border-color: var(--xmas-gold); }
+
+    .pin-box {
+      display: none;
+      margin-top: 0.85rem;
+      background: var(--card-bg);
+      border: 1px solid rgba(248, 178, 41, 0.45);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .pin-row { display: flex; gap: 0.5rem; margin-top: 0.6rem; justify-content: center; }
+
+    .pin-row input { max-width: 180px; padding: 0.55rem 0.8rem; font-size: 0.95rem; text-align: center; }
+
+    .master-panel {
+      display: none;
+      margin-top: 1rem;
+      background: var(--card-bg);
+      border: 2px solid var(--xmas-gold);
+      border-radius: 16px;
+      padding: 1.2rem;
+    }
+
+    .master-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+      color: var(--xmas-gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .master-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.85rem; }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(248, 178, 41, 0.45);
+      color: #f8fafc;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--xmas-gold); background: rgba(248, 178, 41, 0.14); }
+
+    .btn-danger {
+      background: rgba(212, 36, 38, 0.25);
+      border: 1px solid #f87171;
+      color: #fecaca;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover { background: rgba(212, 36, 38, 0.45); color: #fff; }
+
+    .host-log {
+      display: none;
+      margin-top: 0.75rem;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      padding: 0.9rem;
+      font-size: 0.86rem;
+    }
+
+    .host-log ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 2.5rem; }
+      .input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lights" id="lights"></div>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <h1>Secret Santa 🎅</h1>
+      <p class="subtitle">Type your first name once to reveal your Secret Santa recipient 🎄</p>
+    </header>
+
+    <div class="card">
+      <div class="progress-header">
+        <span>🎁 Gift Exchange Draw</span>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="master-badge" id="master-badge">👑 Master</span>
+          <span id="status-badge">One-Time Draw 🔒</span>
+        </div>
+      </div>
+
+      <div class="input-group" id="input-section">
+        <label for="name-input">Type your name:</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="name-input"
+            placeholder="Write your first name..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn-primary" id="draw-btn">Draw Name 🎲</button>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+
+      <div class="loading-area" id="loading-area">
+        <div class="loading-status" id="loading-status">Checking Santa's list...</div>
+        <div class="bar-wrapper"><div class="bar-fill" id="bar-fill"></div></div>
+        <div class="percent-text" id="percent-text">0%</div>
+      </div>
+
+      <div class="result-box" id="result-box">
+        <div class="result-label" id="result-label">🎄 You are Secret Santa for:</div>
+        <div class="chosen-name" id="chosen-name">---</div>
+        <div class="locked-note">🔒 Your draw is locked. Take a screenshot so you don't forget!</div>
+      </div>
+    </div>
+
+    <div class="master-trigger-wrap" id="master-trigger-wrap">
+      <button class="btn-master-trigger" id="master-trigger-btn">👑 Master Access</button>
+    </div>
+
+    <div class="pin-box" id="pin-box">
+      <div style="font-size:0.88rem; color:var(--xmas-gold); font-weight:600;">Enter Master PIN</div>
+      <div class="pin-row">
+        <input type="password" id="pin-input" placeholder="PIN" />
+        <button class="btn-secondary" id="pin-submit-btn">Unlock</button>
+      </div>
+      <div id="pin-error" style="color:#fca5a5; font-size:0.8rem; margin-top:0.45rem; display:none;">Incorrect PIN</div>
+    </div>
+
+    <div class="master-panel" id="master-panel">
+      <div class="master-panel-header">
+        <span>👑 Master Controls</span>
+        <button class="btn-secondary" id="lock-master-btn">🔒 Lock</button>
+      </div>
+      <div class="master-actions">
+        <button class="btn-danger" id="reset-btn">🔄 Reset All</button>
+        <button class="btn-secondary" id="toggle-log-btn">👁️ View All Pairs</button>
+      </div>
+      <div class="host-log" id="host-log"><ul id="log-list"></ul></div>
+    </div>
+  </div>
+
+  <script>
+    const MASTER_PIN = "2026";
+    const STORAGE_KEY = "secret_santa_2026_locked_draw";
+    const LOCAL_POOL_KEY = "secret_santa_2026_local_pool";
+
+    const JSONBIN_BIN_ID = "6b16c2ba9ae09061bb9db925";
+    const JSONBIN_API_KEY = "$2a$10$M2cHxoZJUOByulT82L8BRO2ADyd/KdHIQbckS/mlDrHs6eItkEPlm";
+
+    const participants = [
+      "Bishoy",
+      "Mina",
+      "Roaa",
+      "Micky",
+      "Alaa",
+      "Mira",
+      "Basma",
+      "Mariam",
+      "Mohamed",
+      "Tony",
+      "Aya",
+      "Menna",
+      "Sama",
+      "Youstina",
+      "Jana",
+      "Ibrahim",
+      "Mariz",
+      "Shahd",
+      "Malak"
+    ];
+
+    const riggedMatches = {
+      "Sama": "Bishoy",
+      "Mariam": "Micky",
+      "Mira": "Alaa",
+      "Micky": "Mira"
+    };
+
+    let isDrawing = false;
+    let isMaster = false;
+
+    const inputSection = document.getElementById("input-section");
+    const nameInput = document.getElementById("name-input");
+    const drawBtn = document.getElementById("draw-btn");
+    const errorMsg = document.getElementById("error-msg");
+    const loadingArea = document.getElementById("loading-area");
+    const loadingStatus = document.getElementById("loading-status");
+    const barFill = document.getElementById("bar-fill");
+    const percentText = document.getElementById("percent-text");
+    const resultBox = document.getElementById("result-box");
+    const resultLabel = document.getElementById("result-label");
+    const chosenNameEl = document.getElementById("chosen-name");
+    const statusBadge = document.getElementById("status-badge");
+
+    const masterTriggerWrap = document.getElementById("master-trigger-wrap");
+    const masterTriggerBtn = document.getElementById("master-trigger-btn");
+    const pinBox = document.getElementById("pin-box");
+    const pinInput = document.getElementById("pin-input");
+    const pinSubmitBtn = document.getElementById("pin-submit-btn");
+    const pinError = document.getElementById("pin-error");
+    const masterPanel = document.getElementById("master-panel");
+    const lockMasterBtn = document.getElementById("lock-master-btn");
+    const masterBadge = document.getElementById("master-badge");
+
+    const toggleLogBtn = document.getElementById("toggle-log-btn");
+    const hostLog = document.getElementById("host-log");
+    const logList = document.getElementById("log-list");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function hasCloudConfig() {
+      return Boolean(JSONBIN_BIN_ID.trim() && JSONBIN_API_KEY.trim());
+    }
+
+    async function fetchGlobalAssignments() {
+      if (hasCloudConfig()) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID.trim()}/latest`, {
+          cache: "no-store",
+          headers: { "X-Master-Key": JSONBIN_API_KEY.trim() }
+        });
+        if (!res.ok) throw new Error("Cloud read failed");
+        const json = await res.json();
+        return (json.record && json.record.assignments) || {};
+      }
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_POOL_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    async function saveGlobalAssignments(assignmentsObj) {
+      localStorage.setItem(LOCAL_POOL_KEY, JSON.stringify(assignmentsObj));
+      if (hasCloudConfig()) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID.trim()}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_API_KEY.trim()
+          },
+          body: JSON.stringify({ assignments: assignmentsObj })
+        });
+        if (!res.ok) throw new Error("Cloud write failed");
+      }
+    }
+
+    function init() {
+      const lightsContainer = document.getElementById("lights");
+      for (let i = 0; i < 24; i++) {
+        const bulb = document.createElement("div");
+        bulb.className = "bulb";
+        lightsContainer.appendChild(bulb);
+      }
+      checkExistingLock();
+      startSnow();
+    }
+
+    function checkExistingLock() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          if (data && data.giver && data.receiver) {
+            showLockedResult(data.giver, data.receiver, false);
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function showLockedResult(giver, receiver, celebrate) {
+      inputSection.style.display = "none";
+      loadingArea.style.display = "none";
+      resultLabel.textContent = `🎄 ${giver}, you are Secret Santa for:`;
+      chosenNameEl.textContent = `🎁 ${receiver} 🎁`;
+      resultBox.style.display = "block";
+      statusBadge.textContent = "Completed ✓";
+      if (celebrate) launchConfetti();
+      if (isMaster) updateHostLog();
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.style.display = "block";
+    }
+
+    function hideError() { errorMsg.style.display = "none"; }
+
+    function findParticipant(rawInput) {
+      const cleaned = rawInput.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!cleaned) return null;
+      return participants.find(p => p.toLowerCase() === cleaned) || null;
+    }
+
+    function pickUniqueTarget(giver, currentAssignments) {
+      const alreadyTakenTargets = new Set(Object.values(currentAssignments));
+      const riggedReceiver = riggedMatches[giver];
+
+      if (riggedReceiver && riggedReceiver !== giver && !alreadyTakenTargets.has(riggedReceiver)) {
+        return riggedReceiver;
+      }
+
+      const reservedForRiggedGivers = new Set(
+        Object.entries(riggedMatches)
+          .filter(([riggedGiver]) => riggedGiver !== giver && !currentAssignments[riggedGiver])
+          .map(([, target]) => target)
+      );
+
+      let candidates = participants.filter(
+        p => p !== giver && !alreadyTakenTargets.has(p) && !reservedForRiggedGivers.has(p)
+      );
+
+      if (candidates.length === 0) {
+        candidates = participants.filter(p => p !== giver && !alreadyTakenTargets.has(p));
+      }
+
+      if (candidates.length === 0) return null;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    async function startDraw() {
+      if (isDrawing) return;
+
+      if (localStorage.getItem(STORAGE_KEY)) {
+        checkExistingLock();
+        return;
+      }
+
+      hideError();
+      const giver = findParticipant(nameInput.value);
+
+      if (!giver) {
+        showError("⚠️ Name not found in the list! Check spelling and try again.");
+        return;
+      }
+
+      isDrawing = true;
+      drawBtn.disabled = true;
+      nameInput.disabled = true;
+
+      let latestAssignments = {};
+      let chosen = null;
+
+      try {
+        latestAssignments = await fetchGlobalAssignments();
+        if (latestAssignments[giver]) {
+          isDrawing = false;
+          drawBtn.disabled = false;
+          nameInput.disabled = false;
+          showError(`⚠️ ${giver} has already drawn a name!`);
+          return;
+        }
+        chosen = pickUniqueTarget(giver, latestAssignments);
+        if (!chosen) {
+          isDrawing = false;
+          drawBtn.disabled = false;
+          nameInput.disabled = false;
+          showError("⚠️ No remaining unique names available!");
+          return;
+        }
+      } catch (err) {
+        isDrawing = false;
+        drawBtn.disabled = false;
+        nameInput.disabled = false;
+        showError("⚠️ Connection error while checking available names. Try again.");
+        return;
+      }
+
+      inputSection.style.display = "none";
+      loadingArea.style.display = "block";
+
+      let progress = 0;
+      barFill.style.width = "0%";
+      percentText.textContent = "0%";
+
+      const statusMessages = [
+        "Checking Santa's nice list... 📜",
+        "Shuffling the gift bag... 🎁",
+        "Reserving your unique match... 🧝",
+        "Locking in your secret match... 🔒"
+      ];
+
+      const interval = setInterval(async () => {
+        progress += 2;
+        if (progress > 100) progress = 100;
+
+        barFill.style.width = progress + "%";
+        percentText.textContent = progress + "%";
+
+        if (progress < 30) loadingStatus.textContent = statusMessages[0];
+        else if (progress < 60) loadingStatus.textContent = statusMessages[1];
+        else if (progress < 85) loadingStatus.textContent = statusMessages[2];
+        else loadingStatus.textContent = statusMessages[3];
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          try {
+            const updated = await fetchGlobalAssignments();
+            if (updated[giver]) {
+              chosen = updated[giver];
+            } else {
+              const resolved = pickUniqueTarget(giver, updated);
+              if (resolved) {
+                chosen = resolved;
+              }
+              updated[giver] = chosen;
+              await saveGlobalAssignments(updated);
+            }
+          } catch (e) {
+            console.error(e);
+          }
+
+          setTimeout(() => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              giver: giver,
+              receiver: chosen,
+              timestamp: new Date().toLocaleString()
+            }));
+            isDrawing = false;
+            showLockedResult(giver, chosen, true);
+          }, 250);
+        }
+      }, 50);
+    }
+
+    drawBtn.addEventListener("click", startDraw);
+    nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") startDraw(); });
+
+    masterTriggerBtn.addEventListener("click", () => {
+      pinBox.style.display = pinBox.style.display === "block" ? "none" : "block";
+      pinError.style.display = "none";
+      pinInput.value = "";
+      if (pinBox.style.display === "block") pinInput.focus();
+    });
+
+    function unlockMaster() {
+      if (pinInput.value.trim() === MASTER_PIN) {
+        isMaster = true;
+        pinBox.style.display = "none";
+        masterTriggerWrap.style.display = "none";
+        masterPanel.style.display = "block";
+        masterBadge.style.display = "inline-block";
+        pinError.style.display = "none";
+        updateHostLog();
+      } else {
+        pinError.style.display = "block";
+      }
+    }
+
+    pinSubmitBtn.addEventListener("click", unlockMaster);
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockMaster(); });
+
+    lockMasterBtn.addEventListener("click", () => {
+      isMaster = false;
+      masterPanel.style.display = "none";
+      hostLog.style.display = "none";
+      toggleLogBtn.textContent = "👁️ View All Pairs";
+      masterBadge.style.display = "none";
+      masterTriggerWrap.style.display = "flex";
+    });
+
+    async function updateHostLog() {
+      logList.innerHTML = "<li>Loading pairs...</li>";
+      try {
+        const allPairs = await fetchGlobalAssignments();
+        const entries = Object.entries(allPairs);
+        logList.innerHTML = "";
+        if (entries.length === 0) {
+          logList.innerHTML = "<li>No draws completed yet.</li>";
+          return;
+        }
+        entries.forEach(([giver, receiver]) => {
+          const li = document.createElement("li");
+          li.textContent = `${giver} ➔ ${receiver}`;
+          logList.appendChild(li);
+        });
+      } catch {
+        logList.innerHTML = "<li>Could not load pairs.</li>";
+      }
+    }
+
+    toggleLogBtn.addEventListener("click", () => {
+      if (!isMaster) return;
+      if (hostLog.style.display === "block") {
+        hostLog.style.display = "none";
+        toggleLogBtn.textContent = "👁️ View All Pairs";
+      } else {
+        updateHostLog();
+        hostLog.style.display = "block";
+        toggleLogBtn.textContent = "🙈 Hide Pairs";
+      }
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      if (!isMaster) return;
+      if (!confirm("Reset all draws and unlock this device?")) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LOCAL_POOL_KEY);
+
+      isDrawing = false;
+      nameInput.value = "";
+      nameInput.disabled = false;
+      drawBtn.disabled = false;
+      loadingArea.style.display = "none";
+      resultBox.style.display = "none";
+      inputSection.style.display = "flex";
+      statusBadge.textContent = "One-Time Draw 🔒";
+      hostLog.style.display = "none";
+      toggleLogBtn.textContent = "👁️ View All Pairs";
+      hideError();
+
+      try {
+        await saveGlobalAssignments({});
+      } catch (e) {
+        console.error("Cloud reset warning:", e);
+      }
+    });
+
+    function startSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 3 + 1.5,
+        d: Math.random() * 1 + 0.5
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.beginPath();
+        flakes.forEach(f => {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        });
+        ctx.fill();
+
+        flakes.forEach(f => {
+          f.y += f.d;
+          f.x += Math.sin(f.y * 0.01) * 0.5;
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+        });
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#d42426", "#f8b229", "#2ecc71", "#ffffff"];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.7) * 14,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 80
+      }));
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        pieces.forEach(p => {
+          if (p.life > 0) {
+            active = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        if (active) requestAnimationFrame(animateConfetti);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animateConfetti();
+    }
+
+    init();
+  </script>
+</body>
+</html>
